@@ -19,6 +19,7 @@ EVSoC is an FPGA-based RISC-V SoC reference platform from Efinix, designed for r
 - [Documentation](#documentation)
 - [Videos](#videos)
 - [Quick Start](#quick-start)
+- [AI Agent Support](#ai-agent-support)
 - [Frequently Asked Questions](#frequently-asked-questions)
 
 
@@ -207,6 +208,34 @@ Before loading a new design — which includes a separate **FPGA bitstream** and
 > - **T120 BGA324 / T120 BGA576**: Erase at least **16 MB**
 > - **Ti60 F225**: Erase at least **8 MB**
 > - **Ti180 J484**: Erase at least **32 MB**
+
+<br />
+
+# AI Agent Support
+
+This repository works with AI coding agents such as Claude Code and Codex. [`AGENTS.md`](AGENTS.md) gives them the EVSoC design rules, and the Efinix agent toolkit, in the `efx-agent-toolkit/` submodule, gives them skills and tools to build, flash and debug the designs.
+
+Clone the repository with the toolkit:
+
+```
+git clone --recurse-submodules <this-repository-url>
+```
+
+In a copy cloned without it, `efx-agent-toolkit/` is empty. Fetch it with:
+
+```
+git submodule update --init
+```
+
+The toolkit's skills are listed in `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and other Agent Skills tools). Claude Code keeps these lists up to date at the start of each session. With other agents, run `bash .claude/hooks/sync_skills.sh` after updating the toolkit.
+
+To move to a newer toolkit, update the submodule, run the sync and commit both together:
+
+```
+git submodule update --remote efx-agent-toolkit
+bash .claude/hooks/sync_skills.sh
+git add efx-agent-toolkit .claude/skills .agents/skills
+```
 
 <br />
 

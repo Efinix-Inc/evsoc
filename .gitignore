@@ -1,0 +1,24 @@
+# Agent scratch and logs (efx-agent-toolkit run_log.py, scratch files)
+.agent-cache/
+.agent-cache*/
+
+# Efinity build output of every project folder (cam_single/<board>, cam_dual/<board>)
+/cam_*/*/outflow/
+/cam_*/*/work_*/
+
+# Sapphire SoC generation: only settings.json is kept; the rest is regenerated (gen_soc / IP Manager)
+/cam_*/*/ip/SapphireSoc/*
+!/cam_*/*/ip/SapphireSoc/settings.json
+
+# Generated BSP, tools and example apps; only the evsoc_* apps' sources are kept
+/cam_*/*/embedded_sw/SapphireSoc/*
+!/cam_*/*/embedded_sw/SapphireSoc/software/
+/cam_*/*/embedded_sw/SapphireSoc/software/*
+!/cam_*/*/embedded_sw/SapphireSoc/software/standalone/
+/cam_*/*/embedded_sw/SapphireSoc/software/standalone/*
+!/cam_*/*/embedded_sw/SapphireSoc/software/standalone/evsoc_*/
+/cam_*/*/embedded_sw/SapphireSoc/software/standalone/evsoc_*/build/
+
+# Efinity RISC-V IDE workspace files
+.metadata/
+ideconfig.properties
