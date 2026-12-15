@@ -30,6 +30,21 @@ Each project folder is a self-contained copy: do not consolidate folders or shar
 
 **Design-level agents and docs:** [`cam_single/AGENTS.md`](cam_single/AGENTS.md) and [`cam_dual/AGENTS.md`](cam_dual/AGENTS.md) add design-specific rules and index the shared design docs in `docs/` (each covers single camera, then a "Dual camera" section; RTL architecture, top level, camera, DMA, display, image processing; firmware overview, architecture, HAL/drivers, camera and DMA configuration, application flow; project XML/peri.xml settings incl. seed and placer effort; Sapphire `settings.json` → `soc.h` cores, extensions and interrupt IDs; HW/SW integration). Read the folder's `AGENTS.md` before working inside it.
 
+**Common tasks: where to start.** Doc names are in `docs/`; skills are toolkit skills (§7).
+
+| Task | Start with |
+|---|---|
+| Replace Sobel/dilation/erosion with your own accelerator | `image-processing.md` (how to plug in an accelerator), then the change checklist in `hw-sw-integration.md`; §4 Registers |
+| Change the output resolution | §4 Resolution; `display-subsystem.md` (every place to change). Ti60 is fixed at 540×540 |
+| Use another camera or sensor | `camera-configuration.md`, then `camera-subsystem.md` for RTL changes |
+| Move buffers or change DMA transfers | `dma-configuration.md`; §4 DMA lengths |
+| Run the design on your own board | Copy the closest project folder; pins and clocks with skill efinity-interface; `project-configuration.md` |
+| Build fails or timing is not met | Skills efinity-build, efinity-timing, efinity-seed-sweep; seeds per project in `project-configuration.md` |
+| No boot message, no camera or no display | Skills efinix-boot-debug and efinix-uart; `application-flow.md` (expected boot output); troubleshooting in `camera-configuration.md` |
+| Firmware hangs or crashes | Skill sapphire-riscv-debug |
+| See signals inside the FPGA | Skill efinix-debug-core |
+| An Efinix tool prints an error | Skill efinix-knowledge-base first, then efinity-messages |
+
 ## 3. Build and validation
 
 Never claim synthesis, compilation, timing closure, simulation or board tests succeeded unless you ran them, or report unmeasured performance figures. You cannot see the display: report it as unverified, and use the board UART (115200 baud) as evidence, identified by its boot message `Hello Efinix Edge Vision SoC`, not by port number. Tool versions are in `README.md`.
@@ -81,17 +96,23 @@ Background, for when a tool fails or the user builds by hand:
 
 When unsure, read in this order: `README.md`, UG-EVSOC, the relevant guide below, then the repository; then ask the user. If sources disagree (code vs README vs guide, or a stale comment), report the discrepancy and cite each source instead of picking one silently.
 
-Use these versions unless the user points to newer ones; open only the guide the task needs. Board setup guides are in `docs/` (currently Ti125F225 only; other boards use UG-EVSOC), so read them directly rather than listing or searching the repo.
+These links always open the latest version of each guide; open only the guide the task needs, and say which version you used. Board setup guides are in `docs/` (currently Ti125F225 only; other boards use UG-EVSOC), so read them directly rather than listing or searching the repo.
 
-- [Edge Vision SoC User Guide, UG-EVSOC v7.0](https://www.efinixinc.com/docs/edge-vision-soc-ug-v7.0.pdf)
-- [DMA Controller Core User Guide v2.3](https://www.efinixinc.com/docs/dma-controller-core-ug-v2.3.pdf)
-- [Efinity Software User Guide v19.0](https://www.efinixinc.com/docs/efinity-ug-v19.0.pdf)
-- [Sapphire RV32 SoC User Guide v8.1](https://www.efinixinc.com/docs/riscv-sapphire-ug-v8.1.pdf) (RV32 only; the RV64 and High-Performance RV32 guides do not apply)
-- [Efinity RISC-V Embedded Software IDE User Guide v1.0](https://www.efinixinc.com/docs/efinity-embedded-ide-ug-v1.0.pdf)
+- [Edge Vision SoC User Guide (UG-EVSOC)](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EVSOC)
+- [DMA Controller Core User Guide](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=DMA-CORE)
+- [Efinity Software User Guide](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE)
+- [Sapphire RV32 SoC User Guide](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=SAPPHIREUG) (RV32 only; the RV64 and High-Performance RV32 guides do not apply)
+- [Efinity RISC-V Embedded Software IDE User Guide](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE)
+
+**When the repository, the guides and the toolkit don't answer it**, tell the user where to go rather than guessing:
+- EVSoC design problems: [EVSoC GitHub issues](https://github.com/Efinix-Inc/evsoc/issues).
+- Agent toolkit problems (a skill or tool is wrong): [efinix-agent-skills GitHub issues](https://github.com/Efinix-Inc/efinix-agent-skills/issues).
+- Efinity, IP, device or board questions: [Efinix support](https://www.efinixinc.com/support/) and the [Efinix forum](https://forum.efinix.net/) (needs an Efinix account).
+- For a support request, offer to collect the logs and changed files: `efx-agent-toolkit\tools\efx.cmd run_log.py bundle --out .agent-cache/repro.zip --files <files>` (Linux `efx.sh`). Never include anything the user hasn't agreed to share.
 
 ## 7. Agent toolkit (efx-agent-toolkit)
 
 - Skills and tools live in the `efx-agent-toolkit/` submodule; `.claude/skills/` and `.agents/skills/` hold pointers to them. If `efx-agent-toolkit/` is empty, ask the user to run `git submodule update --init`.
 - **Session start, every session:** Claude Code runs the sync itself through the `SessionStart` hook (`.claude/settings.json` runs `.claude/hooks/sync_skills.sh`, which uses the first working Python 3, else the toolkit's `efx.cmd` / `efx.sh`); its `SYNC ...` line appears in your context; don't run it again. Other agents (Codex): run `bash .claude/hooks/sync_skills.sh` from the repo root (on Windows without bash: `efx-agent-toolkit\tools\efx.cmd sync_skills.py --write`). It checks every pointer in `.claude/skills/` and `.agents/skills/` against `efx-agent-toolkit/skills/` and fixes what is missing, stale or removed (`SYNC OK` = nothing to do). This is the only allowed edit to `.claude/` and `.agents/`. If the sync prints `SYNC FIXED`, tell the user what changed; if it also says to restart, ask the user to restart the session. Mid-session, when the user says `resync skills`, run the command yourself. After the submodule is moved to a newer toolkit, the sync rewrites pointers: commit them together with the submodule change, never revert them.
-- **Read-only unless the user asks otherwise:** `efx-agent-toolkit/`, `.claude/`, `.agents/`. If a skill or tool is wrong, work around it and report it as a friction point.
-- **Port, build and flash tasks:** time each step with `efx-agent-toolkit\tools\efx.cmd run_log.py start --step <name>` / `end --step <name>` (Linux `efx.sh`; log in `.agent-cache\`). Where a toolkit skill covers a step, use its tools, not hand-written commands.
+- **Read-only unless the user asks otherwise:** `efx-agent-toolkit/`, `.claude/`, `.agents/`. If a skill or tool is wrong, work around it, tell the user what was wrong, and point them to the toolkit's issue tracker (§6).
+- Where a toolkit skill covers a step, use its tools, not hand-written commands.

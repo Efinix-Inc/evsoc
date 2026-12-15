@@ -2,7 +2,7 @@
 
 > Covers both designs: the single-camera ISP design (`cam_single/`, all boards) first, then [Dual camera](#dual-camera-cam_dual) (`cam_dual/`, T120 only), which lists only what differs.
 
-API: `dmasg.h` from the generated Sapphire driver folder (see DMA Controller Core UG v2.3). Base: `DMASG_BASE` = `IO_APB_SLAVE_1_INPUT`.
+API: `dmasg.h` from the generated Sapphire driver folder (see the [DMA Controller Core UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=DMA-CORE)). Base: `DMASG_BASE` = `IO_APB_SLAVE_1_INPUT`.
 
 ## Initialisation (`dma.c: dma_init()`)
 

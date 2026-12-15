@@ -51,7 +51,7 @@ Edge Vision SoC reference design for the **Titanium Ti125F225 Development Board*
 
 ## Documentation
 
-- [Titanium Ti125F225 Development Board Schematics v1.0](https://www.efinixinc.com/docs/ti125f225-dev-board-schematics-v1.0.pdf)
+- [Titanium Ti125F225 Development Board Schematics](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=TI125F225-BRD-SCHM)
 
 ---
 

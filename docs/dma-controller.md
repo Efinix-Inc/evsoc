@@ -2,7 +2,7 @@
 
 > Covers both designs: the single-camera ISP design (`cam_single/`, all boards) first, then [Dual camera](#dual-camera-cam_dual) (`cam_dual/`, T120 only), which lists only what differs.
 
-`ip/dma/dma.v` is a pre-generated Efinix DMA Controller IP (scatter-gather "dmasg"; see DMA Controller Core UG v2.3). Do not edit or regenerate it unless asked. Firmware programs it through APB slave 1 using `dmasg.h` from the generated BSP.
+`ip/dma/dma.v` is a pre-generated Efinix DMA Controller IP (scatter-gather "dmasg"; see the [DMA Controller Core UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=DMA-CORE)). Do not edit or regenerate it unless asked. Firmware programs it through APB slave 1 using `dmasg.h` from the generated BSP.
 
 ## Channel map
 
@@ -49,7 +49,7 @@ Copy these formulas from `evsoc_ispExample_demo` / `_demo2`; never derive new on
 
 ## Dual camera (`cam_dual`)
 
-`ip/dma/dma.v` — pre-generated Efinix DMA Controller IP (DMA Controller Core UG v2.3); don't edit or regenerate unless asked. Control via APB slave 1 (`io_apbSlave_1_PADDR[13:0]`, `soc_clk`), memory via DDR port B (256-bit, AXI IDs `0xE0`/`0xE1`, `dma_clk`). All six channels are used.
+`ip/dma/dma.v` — pre-generated Efinix DMA Controller IP ([DMA Controller Core UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=DMA-CORE)); don't edit or regenerate unless asked. Control via APB slave 1 (`io_apbSlave_1_PADDR[13:0]`, `soc_clk`), memory via DDR port B (256-bit, AXI IDs `0xE0`/`0xE1`, `dma_clk`). All six channels are used.
 
 | Ch | Dir | Width | Stream clock | Connected to | Firmware macro |
 |---|---|---|---|---|---|

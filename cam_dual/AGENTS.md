@@ -1,6 +1,6 @@
 # AGENTS.md — cam_dual (dual-camera example design)
 
-Scope: everything under `cam_dual/`. The repo-root `AGENTS.md` still applies (build order, programming, "Never" rules); this file adds what is specific to the dual-camera design and tells you which doc in `docs/` to read. Each doc covers the single-camera design first; the dual-camera design is in its **Dual camera (`cam_dual`)** section, which lists only what differs, so read that section and the shared parts it points back to. **Precedence:** user → root `AGENTS.md` → this file → `docs/` → README/Efinix guides.
+Scope: everything under `cam_dual/`. The repo-root `AGENTS.md` still applies (build and program with the toolkit, §3; "Never" rules, §4); this file adds what is specific to the dual-camera design and tells you which doc in `docs/` to read. Each doc covers the single-camera design first; the dual-camera design is in its **Dual camera (`cam_dual`)** section, which lists only what differs, so read that section and the shared parts it points back to. **Precedence:** user → root `AGENTS.md` → this file → `docs/` → README/Efinix guides.
 
 ## 1. What this design is
 
@@ -53,7 +53,7 @@ The two folders share RTL and firmware sources; they differ in `peri.xml`, SDC, 
 - Register layouts differ from `cam_single` — never copy raw offsets across; use the header macros.
 - All six DMA channels are in use; both accelerator inputs always need the Sobel flush length `(W*H + W + 1)*4`.
 - A fix in a block shared with `cam_single/T120*` (camera, display, DMA wiring, top) may apply there too — list it, and change other folders only if asked.
-- Timing is tighter than single-camera; use the toolkit sweep skills rather than guessing seeds.
+- Timing is tighter than single-camera; use the toolkit skills efinity-seed-sweep and efinity-opt-sweep rather than guessing seeds; the current seed per project is in `docs/project-configuration.md`.
 
 ## 4. Keeping these docs right
 

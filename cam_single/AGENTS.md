@@ -1,6 +1,6 @@
 # AGENTS.md — cam_single (ISP example design)
 
-Scope: everything under `cam_single/`. The repo-root `AGENTS.md` still applies (build order, programming, "Never" rules); this file adds what is specific to the single-camera ISP design and tells you which doc in `docs/` to read. **Precedence:** user → root `AGENTS.md` → this file → `docs/` → README/Efinix guides.
+Scope: everything under `cam_single/`. The repo-root `AGENTS.md` still applies (build and program with the toolkit, §3; "Never" rules, §4); this file adds what is specific to the single-camera ISP design and tells you which doc in `docs/` to read. **Precedence:** user → root `AGENTS.md` → this file → `docs/` → README/Efinix guides.
 
 ## 1. What this design is
 
@@ -56,7 +56,7 @@ Shared RTL files (`common_apb3.v`, `cam_picam_v2.v` except Ti60, register header
 - Single-cam firmware uses DMA channels 0, 2, 3, 4 only; channels 1 and 5 exist only on T120 RTL.
 - The accelerator expects grayscale input (`rgb_gray = 1` or the software grayscale buffer).
 - Ti60 is fixed at 540×540 (crop + 2× downscale, 2× upscale in the display); don't apply the T120/Ti180 resolution procedure to it.
-- Ti125: see root `AGENTS.md` (Efinity 2026.2+, `docs/Ti125F225_hardware_setup.md`, ask before choosing erase size/programming mode).
+- Ti125: see root `AGENTS.md` §1 (Efinity 2026.2+, `docs/Ti125F225_hardware_setup.md`, flash through JTAG Bridge with `flash.cmd`; never another board's erase size or `--mode active`).
 - Firmware reads per-board buffers from `board_config.h` (Ti60 HyperRAM addresses differ); copy from the same app in the same project.
 
 ## 4. Keeping these docs right
