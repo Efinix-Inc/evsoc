@@ -30,17 +30,17 @@ Each project folder is a self-contained copy: do not consolidate folders or shar
 
 **Design-level agents and docs:** [`cam_single/AGENTS.md`](cam_single/AGENTS.md) and [`cam_dual/AGENTS.md`](cam_dual/AGENTS.md) add design-specific rules and index the shared design docs in `docs/` (each covers single camera, then a "Dual camera" section; RTL architecture, top level, camera, DMA, display, image processing; firmware overview, architecture, HAL/drivers, camera and DMA configuration, application flow; project XML/peri.xml settings incl. seed and placer effort; Sapphire `settings.json` → `soc.h` cores, extensions and interrupt IDs; HW/SW integration). Read the folder's `AGENTS.md` before working inside it.
 
-**Common tasks: where to start.** Doc names are in `docs/`; skills are toolkit skills (§7).
+**Common tasks: where to start.** Doc names are in `docs/`; `evsoc-*` skills are EVSoC's own, the others come from the toolkit (§7).
 
 | Task | Start with |
 |---|---|
-| Replace Sobel/dilation/erosion with your own accelerator | `image-processing.md` (how to plug in an accelerator), then the change checklist in `hw-sw-integration.md`; §4 Registers |
-| Change the output resolution | §4 Resolution; `display-subsystem.md` (every place to change). Ti60 is fixed at 540×540 |
-| Use another camera or sensor | `camera-configuration.md`, then `camera-subsystem.md` for RTL changes |
-| Move buffers or change DMA transfers | `dma-configuration.md`; §4 DMA lengths |
-| Run the design on your own board | Copy the closest project folder; pins and clocks with skill efinity-interface; `project-configuration.md` |
+| Replace Sobel/dilation/erosion with your own accelerator | Skill evsoc-accelerator; `image-processing.md`, change checklist in `hw-sw-integration.md` |
+| Change the output resolution | Skill evsoc-resolution; `display-subsystem.md`. Ti60 is fixed at 540×540 |
+| Use another camera or sensor | Skill evsoc-camera; `camera-configuration.md`, `camera-subsystem.md` for RTL changes |
+| Move buffers or change DMA transfers | Skill evsoc-dma; `dma-configuration.md` |
+| Run the design on your own board | Skill evsoc-port-board; `project-configuration.md` |
 | Build fails or timing is not met | Skills efinity-build, efinity-timing, efinity-seed-sweep; seeds per project in `project-configuration.md` |
-| No boot message, no camera or no display | Skills efinix-boot-debug and efinix-uart; `application-flow.md` (expected boot output); troubleshooting in `camera-configuration.md` |
+| No boot message, no camera or no display | Skill evsoc-bringup (then efinix-boot-debug, efinix-uart); `application-flow.md` |
 | Firmware hangs or crashes | Skill sapphire-riscv-debug |
 | See signals inside the FPGA | Skill efinix-debug-core |
 | An Efinix tool prints an error | Skill efinix-knowledge-base first, then efinity-messages |
@@ -49,15 +49,15 @@ Each project folder is a self-contained copy: do not consolidate folders or shar
 
 Never claim synthesis, compilation, timing closure, simulation or board tests succeeded unless you ran them, or report unmeasured performance figures. You cannot see the display: report it as unverified, and use the board UART (115200 baud) as evidence, identified by its boot message `Hello Efinix Edge Vision SoC`, not by port number. Tool versions are in `README.md`.
 
-**Build and program with the toolkit** (§7). Windows uses the `.cmd` wrappers, Linux the `.sh` twins with the same arguments (`efx-agent-toolkit/tools/build.sh ...`). They find Efinity and the RISC-V IDE in their standard install folders and set up the environment themselves, so do not run `setup.bat` by hand or search the drive. `<project>` is a project folder such as `cam_single/Ti60F225_dsi`; `<app>` is an `evsoc_*` app.
-1. **Build:** `efx-agent-toolkit\tools\build.cmd <project> <app>` generates the Sapphire SoC and BSP, runs `efx_run`, checks timing and compiles the app (skill efinity-build). To generate the SoC only: `efx-agent-toolkit\tools\gen_soc.cmd <project>`.
-2. **Program (default, no need to ask):** `efx-agent-toolkit\tools\flash.cmd <project> <app> --expect "Hello Efinix Edge Vision SoC"` builds the combined image from the app's `.bin`, writes it to flash (SPI Active, or JTAG Bridge where the board needs it, e.g. Ti180) and checks the boot message on the UART (skill efinity-flash). `--reboot` restarts from flash without writing.
+**Build and program with the toolkit** (§7). Windows uses the `.cmd` wrappers, Linux the `.sh` twins with the same arguments (`agent-toolkit/tools/build.sh ...`). They find Efinity and the RISC-V IDE in their standard install folders and set up the environment themselves, so do not run `setup.bat` by hand or search the drive. `<project>` is a project folder such as `cam_single/Ti60F225_dsi`; `<app>` is an `evsoc_*` app.
+1. **Build:** `agent-toolkit\tools\build.cmd <project> <app>` generates the Sapphire SoC and BSP, runs `efx_run`, checks timing and compiles the app (skill efinity-build). To generate the SoC only: `agent-toolkit\tools\gen_soc.cmd <project>`.
+2. **Program (default, no need to ask):** `agent-toolkit\tools\flash.cmd <project> <app> --expect "Hello Efinix Edge Vision SoC"` builds the combined image from the app's `.bin`, writes it to flash (SPI Active, or JTAG Bridge where the board needs it, e.g. Ti180) and checks the boot message on the UART (skill efinity-flash). `--reboot` restarts from flash without writing.
 3. **Clean up:** `git checkout` `settings.json` and the project `.xml`.
 
 Background, for when a tool fails or the user builds by hand:
 - Every project's `ip/SapphireSoc/` holds only `settings.json`. Generation also produces the BSP (`bsp.h`, `soc.h`, `default.ld`) and DMA driver (`dmasg.h`), which are not in the repo, so do not search for or recreate them.
 - Timing is met if `outflow/edge_vision_soc.timing.rpt` has no negative slack. Firmware uses the IDE's `riscv-none-elf-gcc` with the generated BSP (`.bin` for flash, `.elf` for JTAG).
-- Flash erase sizes and the image layout are in `README.md` (Ti60 `0x800000`). Never run Efinity's `python311\bin\python.exe` directly: without `setup.bat` it fails with `No module named 'encodings'`. Run toolkit tools with `efx-agent-toolkit\tools\efx.cmd <tool>.py` (Linux `efx.sh`).
+- Flash erase sizes and the image layout are in `README.md` (Ti60 `0x800000`). Never run Efinity's `python311\bin\python.exe` directly: without `setup.bat` it fails with `No module named 'encodings'`. Run toolkit tools with `agent-toolkit\tools\efx.cmd <tool>.py` (Linux `efx.sh`).
 
 - **Simulation:** `cd <project>/sim && source <efinity>/bin/setup.sh && python3 run.py [-b app.bin]` (SoC only, no MIPI/LVDS/DSI/HDMI I/O).
 - **Quick JTAG load** (only if asked; lost on reset): close IDE debug sessions, load the `.bit`, then the `.elf` via `<riscv-ide>/openocd/bin/openocd` with the BSP's `ftdi_ti.cfg` + `debug_ti.cfg`; entry `0x1000`.
@@ -89,7 +89,7 @@ Background, for when a tool fails or the user builds by hand:
 1. **Reuse first.** Before adding RTL, firmware, drivers, helpers or registers, search every `evsoc_*` app, `driver/`, the register headers and the same file in other project folders, and extend what exists.
 2. **Scope.** List every affected file and folder (RTL, headers, firmware, sim). Apply a fix to every folder it affects; leave other boards unchanged unless asked.
 3. **Order.** RTL → headers → firmware. Any RTL change means checking firmware.
-4. **Verify and report:** build or simulate (§3) only if the toolkit finds Efinity (`efx-agent-toolkit\tools\env.cmd` reports it) or the user gave its path; don't search for installs, and keep scratch files in `.agent-cache\`. State what changed, what was verified and what was not, and how to check it on the board (UART message, expected display).
+4. **Verify and report:** build or simulate (§3) only if the toolkit finds Efinity (`agent-toolkit\tools\env.cmd` reports it) or the user gave its path; don't search for installs, and keep scratch files in `.agent-cache\`. State what changed, what was verified and what was not, and how to check it on the board (UART message, expected display).
 5. **Answer briefly:** point to the guide or section and list only the steps, traps and gaps it leaves out; do not restate its tables or prose, and do not cite this file as a source.
 
 ## 6. References and escalation
@@ -105,14 +105,14 @@ These links always open the latest version of each guide; open only the guide th
 - [Efinity RISC-V Embedded Software IDE User Guide](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE)
 
 **When the repository, the guides and the toolkit don't answer it**, tell the user where to go rather than guessing:
-- EVSoC design problems: [EVSoC GitHub issues](https://github.com/Efinix-Inc/evsoc/issues).
-- Agent toolkit problems (a skill or tool is wrong): [efinix-agent-skills GitHub issues](https://github.com/Efinix-Inc/efinix-agent-skills/issues).
+- EVSoC design problems, and a wrong skill or toolkit tool: [EVSoC GitHub issues](https://github.com/Efinix-Inc/evsoc/issues).
 - Efinity, IP, device or board questions: [Efinix support](https://www.efinixinc.com/support/) and the [Efinix forum](https://forum.efinix.net/) (needs an Efinix account).
-- For a support request, offer to collect the logs and changed files: `efx-agent-toolkit\tools\efx.cmd run_log.py bundle --out .agent-cache/repro.zip --files <files>` (Linux `efx.sh`). Never include anything the user hasn't agreed to share.
+- For a support request, offer to collect the logs and changed files: `agent-toolkit\tools\efx.cmd run_log.py bundle --out .agent-cache/repro.zip --files <files>` (Linux `efx.sh`). Never include anything the user hasn't agreed to share.
 
-## 7. Agent toolkit (efx-agent-toolkit)
+## 7. Agent toolkit and EVSoC skills
 
-- Skills and tools live in the `efx-agent-toolkit/` submodule; `.claude/skills/` and `.agents/skills/` hold pointers to them. If `efx-agent-toolkit/` is empty, ask the user to run `git submodule update --init`.
-- **Session start, every session:** Claude Code runs the sync itself through the `SessionStart` hook (`.claude/settings.json` runs `.claude/hooks/sync_skills.sh`, which uses the first working Python 3, else the toolkit's `efx.cmd` / `efx.sh`); its `SYNC ...` line appears in your context; don't run it again. Other agents (Codex): run `bash .claude/hooks/sync_skills.sh` from the repo root (on Windows without bash: `efx-agent-toolkit\tools\efx.cmd sync_skills.py --write`). It checks every pointer in `.claude/skills/` and `.agents/skills/` against `efx-agent-toolkit/skills/` and fixes what is missing, stale or removed (`SYNC OK` = nothing to do). This is the only allowed edit to `.claude/` and `.agents/`. If the sync prints `SYNC FIXED`, tell the user what changed; if it also says to restart, ask the user to restart the session. Mid-session, when the user says `resync skills`, run the command yourself. After the submodule is moved to a newer toolkit, the sync rewrites pointers: commit them together with the submodule change, never revert them.
-- **Read-only unless the user asks otherwise:** `efx-agent-toolkit/`, `.claude/`, `.agents/`. If a skill or tool is wrong, work around it, tell the user what was wrong, and point them to the toolkit's issue tracker (§6).
+- **Two sets of skills.** `agent-toolkit/` is the shared Efinix toolkit (skills and tools), a copied folder whose version is in `agent-toolkit/SOURCE.txt`. `skills/` holds EVSoC's own `evsoc-*` skills. `.claude/skills/` and `.agents/skills/` hold pointers to both.
+- **Session start, every session:** Claude Code runs the sync itself through the `SessionStart` hook (`.claude/settings.json` runs `.claude/hooks/sync_skills.sh`, which uses the first working Python 3, else the toolkit's `efx.cmd` / `efx.sh`); its `SYNC ...` line appears in your context; don't run it again. Other agents (Codex): run `bash .claude/hooks/sync_skills.sh` from the repo root (on Windows without bash: `agent-toolkit\tools\efx.cmd sync_skills.py --write`). It checks every pointer in `.claude/skills/` and `.agents/skills/` against `agent-toolkit/skills/` and `skills/` and fixes what is missing, stale or removed (`SYNC OK` = nothing to do). This is the only allowed edit to `.claude/` and `.agents/`. If the sync prints `SYNC FIXED`, tell the user what changed; if it also says to restart, ask the user to restart the session. Mid-session, when the user says `resync skills`, run the command yourself. When `agent-toolkit/` is replaced with a newer version, or an `evsoc-*` skill is added, renamed or its description changes, the sync rewrites pointers: commit them in the same change, never revert them.
+- **Read-only unless the user asks otherwise:** `agent-toolkit/` (replaced only as a whole, from a newer toolkit version), `.claude/`, `.agents/`. If a toolkit skill or tool is wrong, work around it, tell the user what was wrong, and point them to the issue tracker (§6).
+- **`skills/` belongs to EVSoC:** when a change alters a procedure an `evsoc-*` skill describes (registers, DMA formulas, resolution steps, files), update the skill in the same change, as for `docs/`. New EVSoC skills go in `skills/<name>/SKILL.md` with an `evsoc-` name equal to the folder; then run the sync.
 - Where a toolkit skill covers a step, use its tools, not hand-written commands.

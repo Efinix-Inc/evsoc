@@ -213,28 +213,18 @@ Before loading a new design — which includes a separate **FPGA bitstream** and
 
 # AI Agent Support
 
-This repository works with AI coding agents such as Claude Code and Codex. [`AGENTS.md`](AGENTS.md) gives them the EVSoC design rules, and the Efinix agent toolkit, in the `efx-agent-toolkit/` submodule, gives them skills and tools to build, flash and debug the designs.
+This repository works with AI coding agents such as Claude Code and Codex. [`AGENTS.md`](AGENTS.md) gives them the EVSoC design rules, and two sets of skills give them step-by-step procedures:
 
-Clone the repository with the toolkit:
+- `agent-toolkit/`: the shared Efinix agent toolkit, with skills and command-line tools to build, flash and debug the designs. `agent-toolkit/SOURCE.txt` records which version this copy is.
+- `skills/`: EVSoC's own skills, such as plugging in your own accelerator (`evsoc-accelerator`), changing the output resolution (`evsoc-resolution`), adding a camera sensor (`evsoc-camera`), moving DMA buffers (`evsoc-dma`), porting to your own board (`evsoc-port-board`) and board bring-up (`evsoc-bringup`).
 
-```
-git clone --recurse-submodules <this-repository-url>
-```
+Both are included in a normal `git clone`. The agents find the skills through `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and other Agent Skills tools). Claude Code keeps these lists up to date at the start of each session. With other agents, run `bash .claude/hooks/sync_skills.sh` after adding or changing a skill.
 
-In a copy cloned without it, `efx-agent-toolkit/` is empty. Fetch it with:
-
-```
-git submodule update --init
-```
-
-The toolkit's skills are listed in `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and other Agent Skills tools). Claude Code keeps these lists up to date at the start of each session. With other agents, run `bash .claude/hooks/sync_skills.sh` after updating the toolkit.
-
-To move to a newer toolkit, update the submodule, run the sync and commit both together:
+To move to a newer toolkit, replace the contents of `agent-toolkit/` with the new version, run the sync and commit both together:
 
 ```
-git submodule update --remote efx-agent-toolkit
 bash .claude/hooks/sync_skills.sh
-git add efx-agent-toolkit .claude/skills .agents/skills
+git add agent-toolkit .claude/skills .agents/skills
 ```
 
 <br />

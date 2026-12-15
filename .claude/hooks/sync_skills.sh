@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# SessionStart hook: keep .claude/skills and .agents/skills in step with the efx-agent-toolkit submodule.
+# SessionStart hook: keep .claude/skills and .agents/skills in step with agent-toolkit/skills and skills/.
 # Uses the first Python 3 that really runs (the Windows Store "python" placeholder does not), else the
 # toolkit's efx.cmd / efx.sh, which use Efinity's bundled Python. Never fails the session start.
 repo="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
 cd "$repo" || exit 0
-tool=efx-agent-toolkit/tools/sync_skills.py
+tool=agent-toolkit/tools/sync_skills.py
 if [ ! -f "$tool" ]; then
-  echo "SYNC SKIPPED: efx-agent-toolkit is empty; run: git submodule update --init"
+  echo "SYNC SKIPPED: agent-toolkit/ is missing; restore it with: git checkout -- agent-toolkit"
   exit 0
 fi
 for py in python3 python py; do
@@ -16,7 +16,7 @@ for py in python3 python py; do
   fi
 done
 case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) efx-agent-toolkit/tools/efx.cmd sync_skills.py --write ;;
-  *) bash efx-agent-toolkit/tools/efx.sh sync_skills.py --write ;;
+  MINGW*|MSYS*|CYGWIN*) agent-toolkit/tools/efx.cmd sync_skills.py --write ;;
+  *) bash agent-toolkit/tools/efx.sh sync_skills.py --write ;;
 esac
 exit 0

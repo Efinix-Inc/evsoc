@@ -1,4 +1,4 @@
-# Agent scratch and logs (efx-agent-toolkit run_log.py, scratch files)
+# Agent scratch and logs (agent-toolkit run_log.py, scratch files)
 .agent-cache/
 .agent-cache*/
 
