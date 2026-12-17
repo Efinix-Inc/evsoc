@@ -9,12 +9,41 @@ Move EVSoC to a board or device that has no project folder. The design is not pa
 each project folder is a self-contained copy, so a port starts from the closest one.
 Background: `docs/rtl-architecture.md` (per-board feature table), `docs/project-configuration.md`.
 
-## 1. Collect from the user (don't guess any of it)
-- FPGA device and package, and the board schematic or pin list.
-- Camera connector: MIPI lanes and pins, camera I2C pins, camera reset/enable pin.
-- Memory type and size (DDR3/DDR3L, LPDDR4, HyperRAM) and how it is wired.
-- Display output (HDMI transmitter, LVDS bridge, MIPI DSI panel) and its pins.
-- Oscillators (frequencies and pins), UART pins, flash part and configuration mode, JTAG cable.
+## 1. Find the board facts yourself, then confirm them once
+Ask the user only which board it is: an Efinix development kit (name and FPGA), or their own board (ask for
+its schematic PDF or pin list as a file). Then find the facts below yourself, in this order:
+
+1. **An Efinix design that already runs on that board.** Its `.peri.xml` (pins, PLLs, MIPI/DDR blocks) and
+   `.sdc` are tested assignments; copy them rather than re-reading the schematic.
+   - EVSoC project folders (table in §2).
+   - [TinyML](https://github.com/Efinix-Inc/tinyml) `tinyml_vision/` and `tinyml_hello_world/`: EVSoC-based
+     camera and HDMI designs for Ti60F225, Ti180J484 and **Ti375C529** (`Ti375C529_multicore_demo`, the only
+     camera + HDMI + DDR design for that kit).
+2. **The development kit schematic**, latest version:
+   `https://www.efinixinc.com/support/docsdl.php?s=ef&pn=<code>`. Codes that resolve: `TI60F225-BRD-SCHM`,
+   `TI125F225-BRD-SCHM`, `TI180J484-BRD-SCHM`, `TI180M484-BRD-SCHM`, `TI375C529-BRD-SCHM`,
+   `TI375N1156-BRD-SCHM`, `T120F324-BRD-SCHM`. A code that lands on `/docs/` instead of a PDF does not exist:
+   ask the user for the file. Save it in `.agent-cache/` and read it directly, or as text with
+   `pdftotext -layout` (Git Bash, Linux). Net names sit next to the FPGA balls, and the clock sheet lists each
+   oscillator with its frequency and bank.
+3. **The user's own board:** the same reading of the schematic or pin list they gave you.
+
+Facts to fill in:
+
+| Fact | Where it usually is |
+|---|---|
+| FPGA device, package, speed grade | Design `.xml` `<efx:device_info>`; schematic title block |
+| Camera: MIPI RX block and lanes, I2C pins, reset/enable pin | Design `.peri.xml` (`o_cam_rstn`, I2C GPIOs); schematic camera-connector sheet |
+| Memory: type, size, wiring | Design memory IP and `.peri.xml`; schematic memory sheet (part number gives the size) |
+| Display: HDMI transmitter, LVDS bridge or DSI panel, and its pins | Design display pins (`hdmi_yuv_*`, LVDS, DSI); schematic |
+| Oscillators: frequency and pin | Design PLL reference clocks; schematic clock sheet |
+| UART, flash part, configuration mode | Design UART pins; schematic USB/FTDI and configuration sheets |
+
+Write the table to `.agent-cache/port-<board>.md` with the source of every row (file, or schematic sheet and
+net name). Where a design and the schematic both give a pin, they must agree; report any mismatch. Show the
+table to the user once and wait for their yes before changing files. Ask only for what no source gives
+(for example, which connector to use when the board has several); leave anything else unknown rather than
+guessing it. The JTAG cable needs no question: skill efinix-board finds it.
 
 ## 2. Pick the starting folder
 | New board has | Start from |
@@ -23,6 +52,7 @@ Background: `docs/rtl-architecture.md` (per-board feature table), `docs/project-
 | Titanium, HyperRAM, MIPI DSI panel | `cam_single/Ti60F225_dsi` |
 | Titanium, DDR3L with soft controller, HDMI | `cam_single/Ti125F225_hdmi` |
 | Titanium with hard DDR, HDMI | `cam_single/Ti180J484_hdmi` |
+| Ti375C529 development kit | `cam_single/Ti180J484_hdmi`; take pins, clocks and the MIPI and DDR blocks (they differ from Ti180's) from TinyML `Ti375C529_multicore_demo` |
 
 Copy the whole folder under a new name next to the others; don't share files between folders.
 
