@@ -215,14 +215,21 @@ Before loading a new design — which includes a separate **FPGA bitstream** and
 
 This repository works with AI coding agents such as Claude Code and Codex. [`AGENTS.md`](AGENTS.md) gives them the EVSoC design rules, and two sets of skills give them step-by-step procedures:
 
-- `agent-toolkit/`: the shared Efinix agent toolkit, with skills and command-line tools to build, flash and debug the designs. `agent-toolkit/SOURCE.txt` records which version this copy is.
+- `agent-toolkit/`: the shared Efinix agent toolkit, with skills and command-line tools to build, flash and debug the designs. It is a Git submodule of [efinix-agent-skills](https://github.com/Efinix-Inc/efinix-agent-skills).
 - `skills/`: EVSoC's own skills, such as plugging in your own accelerator (`evsoc-accelerator`), changing the output resolution (`evsoc-resolution`), adding a camera sensor (`evsoc-camera`), moving DMA buffers (`evsoc-dma`), porting to your own board (`evsoc-port-board`) and board bring-up (`evsoc-bringup`).
 
-Both are included in a normal `git clone`. The agents find the skills through `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and other Agent Skills tools). Claude Code keeps these lists up to date at the start of each session. With other agents, run `bash .claude/hooks/sync_skills.sh` after adding or changing a skill.
-
-To move to a newer toolkit, replace the contents of `agent-toolkit/` with the new version, run the sync and commit both together:
+Clone with submodules so that `agent-toolkit/` is filled in:
 
 ```
+git clone --recurse-submodules https://github.com/Efinix-Inc/evsoc.git
+```
+
+In a clone made without it, run `git submodule update --init`. The agents find the skills through `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and other Agent Skills tools). Claude Code keeps these lists up to date at the start of each session. With other agents, run `bash .claude/hooks/sync_skills.sh` after adding or changing a skill.
+
+To move to a newer toolkit, update the submodule, run the sync and commit both together:
+
+```
+git submodule update --remote agent-toolkit
 bash .claude/hooks/sync_skills.sh
 git add agent-toolkit .claude/skills .agents/skills
 ```
