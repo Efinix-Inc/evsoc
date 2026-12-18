@@ -215,7 +215,7 @@ Before loading a new design — which includes a separate **FPGA bitstream** and
 
 This repository works with AI coding agents such as Claude Code and Codex. [`AGENTS.md`](AGENTS.md) gives them the EVSoC design rules, and two sets of skills give them step-by-step procedures:
 
-- `agent-toolkit/`: the shared Efinix agent toolkit, with skills and command-line tools to build, flash and debug the designs. It is a Git submodule of [efinix-agent-skills](https://github.com/Efinix-Inc/efinix-agent-skills).
+- `agent-toolkit/`: the shared Efinix agent toolkit, with skills and command-line tools to build, flash and debug the designs. It is a Git submodule of [agent-toolkit](https://github.com/Efinix-Inc/agent-toolkit).
 - `skills/`: EVSoC's own skills, such as plugging in your own accelerator (`evsoc-accelerator`), changing the output resolution (`evsoc-resolution`), adding a camera sensor (`evsoc-camera`), moving DMA buffers (`evsoc-dma`), porting to your own board (`evsoc-port-board`) and board bring-up (`evsoc-bringup`).
 
 Clone with submodules so that `agent-toolkit/` is filled in:
