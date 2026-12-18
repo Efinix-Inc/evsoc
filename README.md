@@ -19,6 +19,7 @@ EVSoC is an FPGA-based RISC-V SoC reference platform from Efinix, designed for r
 - [Documentation](#documentation)
 - [Videos](#videos)
 - [Quick Start](#quick-start)
+- [AI Agent Support](#ai-agent-support)
 - [Frequently Asked Questions](#frequently-asked-questions)
 
 
@@ -207,6 +208,31 @@ Before loading a new design — which includes a separate **FPGA bitstream** and
 > - **T120 BGA324 / T120 BGA576**: Erase at least **16 MB**
 > - **Ti60 F225**: Erase at least **8 MB**
 > - **Ti180 J484**: Erase at least **32 MB**
+
+<br />
+
+# AI Agent Support
+
+This repository works with AI coding agents such as Claude Code and Codex. [`AGENTS.md`](AGENTS.md) gives them the EVSoC design rules, and two sets of skills give them step-by-step procedures:
+
+- `agent-toolkit/`: the shared Efinix agent toolkit, with skills and command-line tools to build, flash and debug the designs. It is a Git submodule of [agent-toolkit](https://github.com/Efinix-Inc/agent-toolkit).
+- `skills/`: EVSoC's own skills, such as plugging in your own accelerator (`evsoc-accelerator`), changing the output resolution (`evsoc-resolution`), adding a camera sensor (`evsoc-camera`), moving DMA buffers (`evsoc-dma`), porting to your own board (`evsoc-port-board`) and board bring-up (`evsoc-bringup`).
+
+Clone with submodules so that `agent-toolkit/` is filled in:
+
+```
+git clone --recurse-submodules https://github.com/Efinix-Inc/evsoc.git
+```
+
+In a clone made without it, run `git submodule update --init`. The agents find the skills through `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex and other Agent Skills tools). Claude Code keeps these lists up to date at the start of each session. With other agents, run `bash .claude/hooks/sync_skills.sh` after adding or changing a skill.
+
+To move to a newer toolkit, update the submodule, run the sync and commit both together:
+
+```
+git submodule update --remote agent-toolkit
+bash .claude/hooks/sync_skills.sh
+git add agent-toolkit .claude/skills .agents/skills
+```
 
 <br />
 
