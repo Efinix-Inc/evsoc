@@ -26,10 +26,12 @@ datasheet (ask the user for it; never guess register values).
    in table order.
 3. **Every copy.** `driver/` is copied into every app (`evsoc_*/src/driver/`) of every project folder, and the
    copies are identical. Apply the change to all of them, or to the apps the user names.
-4. **Gain.** Start from the default `{1, 5, 3, 4}`; `Set_RGBGain` writes APB reg 0 (`rgb_control`:
+4. **Gain.** Start from the sensor's default in `supportedCamera[]` (`{1, 5, 3, 4}` IMX219, `{1, 5, 3, 7}` IMX708); `Set_RGBGain` writes APB reg 0 (`rgb_control`:
    bit 0 enable, R [6:4], G [10:8], B [14:12]). Tune it on the board with the user.
-5. **RTL, only if the format differs** (`docs/camera-subsystem.md`): lane count (`LANES` in the top, and the
-   MIPI RX block in `peri.xml` with skill efinity-interface), the data-type filter
+5. **RTL, only if the format differs** (`docs/camera-subsystem.md`): lane count (T120: `mipi_rx_inst1_LANES` in the
+   top; Ti125/Ti180: `CSI_RX_NUM_DATA_LANE` in the top and `NUM_DATA_LANE` of the CSI-2 RX IP; Ti60: only
+   `NUM_DATA_LANE` of `ip/csi2_rx_cam`, skill efinity-ip; on every board also the MIPI RX block in `peri.xml` with
+   skill efinity-interface), the data-type filter
    (`mipi_cam_type == 6'h2B` in `cam_picam_v2.v`), pixel width handling, and `MIPI_FRAME_WIDTH/HEIGHT`. Keep the
    other sensors working, or tell the user which ones stop working.
 6. **Check.** Build (root `AGENTS.md` §3) and flash. On the UART, expect `Camera0 detected: <name> (addr: 0x..)`

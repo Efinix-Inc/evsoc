@@ -11,8 +11,8 @@ results as the user's observation. Background: `docs/application-flow.md`.
 
 ## Expected UART output, in order
 1. `Hello Efinix Edge Vision SoC!!`
-2. `Init Camera.....`, then `Camera0 detected: <name> (addr: 0x..)`, then `Done !!`
-3. `Init DMA..... Done !!`
+2. `Init Camera.....`, then `Camera0 detected: <name> (addr: 0x..)`, then `Done !!` (Ti60: `Done`)
+3. `Init DMA.....Done !!`
 4. Display: colour bar for 5 s (green / blue / red / blue quarters, red dots in the corners), then live video.
 
 ## Find the first step that fails

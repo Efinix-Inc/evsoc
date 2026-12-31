@@ -44,5 +44,5 @@ register map or the DMA contract. Background: `docs/image-processing.md`; contra
 - Feed the accelerator grayscale: camera `rgb_gray = 1` (buffer `CAM_START_ADDR`) or the software result in
   `GRAYSCALE_START_ADDR`. Demo mode `c` feeds it the R byte of an RGB frame (a known discrepancy in
   `docs/application-flow.md`): don't copy that path.
-- `axi_interrupt` is tied to 0; completion is polled through the DMA, not the accelerator.
+- `axi_interrupt` is tied to 0 (`hw_accel_axi4.v`); completion is polled through the DMA, not the accelerator.
 - Register 7 (`debug_dma_out_status`) is in the header but not decoded in RTL: it reads 0.
