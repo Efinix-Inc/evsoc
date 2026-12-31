@@ -22,7 +22,7 @@ its schematic PDF or pin list as a file). Then find the facts below yourself, in
 2. **The development kit schematic**, latest version:
    `https://www.efinixinc.com/support/docsdl.php?s=ef&pn=<code>`. Codes that resolve: `TI60F225-BRD-SCHM`,
    `TI125F225-BRD-SCHM`, `TI180J484-BRD-SCHM`, `TI180M484-BRD-SCHM`, `TI375C529-BRD-SCHM`,
-   `TI375N1156-BRD-SCHM`, `T120F324-BRD-SCHM`. A code that lands on `/docs/` instead of a PDF does not exist:
+   `TI375N1156-BRD-SCHM`, `T120F324-BRD-SCHM`. A valid code redirects to a PDF (`/docs/<name>.pdf`); one that lands on the HTML page `/support/docs.php` does not exist:
    ask the user for the file. Save it in `.agent-cache/` and read it directly, or as text with
    `pdftotext -layout` (Git Bash, Linux). Net names sit next to the FPGA balls, and the clock sheet lists each
    oscillator with its frequency and bank.

@@ -7,7 +7,7 @@ description: "Change the EVSoC output (processing and display) resolution consis
 
 Change the output resolution of an EVSoC project. The camera input always stays 1920x1080: either camera may be
 connected and the PiCam v3 driver supports no other size. A smaller output is cropped from the top-left of the
-camera image (`CROP_SCALE = 0`), not scaled. Background: `docs/display-subsystem.md`, `docs/hw-sw-integration.md` §4.
+camera image (`CROP_SCALE = 0`; Ti60 has no `CROP_SCALE`, see below), not scaled. Background: `docs/display-subsystem.md`, `docs/hw-sw-integration.md` §4.
 
 ## Per board
 | Board | What you can change |
