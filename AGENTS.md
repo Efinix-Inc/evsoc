@@ -42,8 +42,11 @@ Each project folder is a self-contained copy: do not consolidate folders or shar
 | Build fails or timing is not met | Skills efinity-build, efinity-timing, efinity-seed-sweep; seeds per project in `project-configuration.md` |
 | No boot message, no camera or no display | Skill evsoc-bringup (then efinix-boot-debug, efinix-uart); `application-flow.md` |
 | Firmware hangs or crashes | Skill sapphire-riscv-debug |
-| See signals inside the FPGA | Skill efinix-debug-core |
+| Change, add or upgrade an IP core, or change the external memory | Skills efinity-ip, efinity-external-memory (only when the user asks, §4) |
+| Find what a pin connects to on a development kit | Skill efinix-board-pins (pin maps for the T120, Ti125F225 and Ti180J484 kits); Ti60F225 has no pin map, so use its schematic (skill evsoc-port-board) |
+| See signals inside the FPGA | Skill efinix-debug-core to add the Logic Analyzer, then efinix-debug-capture |
 | An Efinix tool prints an error | Skill efinix-knowledge-base first, then efinity-messages |
+| Look up a spec, pinout, register or IP setting in the Efinix documents | Skill efinix-docs (offline search of the Efinix documents and answered forum threads); without it, the guides in §6 |
 
 ## 3. Build and validation
 
@@ -94,9 +97,9 @@ Background, for when a tool fails or the user builds by hand:
 
 ## 6. References and escalation
 
-When unsure, read in this order: `README.md`, UG-EVSOC, the relevant guide below, then the repository; then ask the user. If sources disagree (code vs README vs guide, or a stale comment), report the discrepancy and cite each source instead of picking one silently.
+When unsure, read in this order: `README.md`, UG-EVSOC, the relevant guide below (through the efinix-docs search when it is installed), then the repository; then ask the user. If sources disagree (code vs README vs guide, or a stale comment), report the discrepancy and cite each source instead of picking one silently.
 
-These links always open the latest version of each guide; open only the guide the task needs, and say which version you used. Board setup guides are in `docs/` (currently Ti125F225 only; other boards use UG-EVSOC), so read them directly rather than listing or searching the repo.
+**Documentation search first, PDF second.** For every Efinix guide link in this repository (below, in `docs/`, in the READMEs and in the skills): if the efinix-docs documentation search is installed, search it first and open the PDF only when the search doesn't answer. If it isn't installed, open the PDF; skill efinix-docs can install the search with the user's agreement. Board schematics are not in the search: use the pin maps (skill efinix-board-pins) or the schematic PDF. The links always open the latest version of each guide. Open only the guide the task needs, and say which version you used. Board setup guides are in `docs/` (currently Ti125F225 only; other boards use UG-EVSOC), so read them directly rather than listing or searching the repo.
 
 - [Edge Vision SoC User Guide (UG-EVSOC)](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EVSOC)
 - [DMA Controller Core User Guide](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=DMA-CORE)
@@ -107,7 +110,7 @@ These links always open the latest version of each guide; open only the guide th
 **When the repository, the guides and the toolkit don't answer it**, tell the user where to go rather than guessing:
 - EVSoC design problems and a wrong `evsoc-*` skill: [EVSoC GitHub issues](https://github.com/Efinix-Inc/evsoc/issues).
 - A wrong shared skill or toolkit tool (anything under `agent-toolkit/`): [agent-toolkit GitHub issues](https://github.com/Efinix-Inc/agent-toolkit/issues).
-- Efinity, IP, device or board questions: [Efinix support](https://www.efinixinc.com/support/) and the [Efinix forum](https://forum.efinix.net/) (needs an Efinix account).
+- Efinity, IP, device or board questions: search efinix-docs first when it is installed (it holds the forum threads Efinix staff have answered), then [Efinix support](https://www.efinixinc.com/support/) and the [Efinix forum](https://forum.efinix.net/) (needs an Efinix account).
 - For a support request, offer to collect the logs and changed files: `agent-toolkit\tools\efx.cmd run_log.py bundle --out .agent-cache/repro.zip --files <files>` (Linux `efx.sh`). Never include anything the user hasn't agreed to share.
 
 ## 7. Agent toolkit and EVSoC skills

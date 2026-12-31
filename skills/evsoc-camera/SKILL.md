@@ -29,8 +29,8 @@ datasheet (ask the user for it; never guess register values).
 4. **Gain.** Start from the sensor's default in `supportedCamera[]` (`{1, 5, 3, 4}` IMX219, `{1, 5, 3, 7}` IMX708); `Set_RGBGain` writes APB reg 0 (`rgb_control`:
    bit 0 enable, R [6:4], G [10:8], B [14:12]). Tune it on the board with the user.
 5. **RTL, only if the format differs** (`docs/camera-subsystem.md`): lane count (T120: `mipi_rx_inst1_LANES` in the
-   top; Ti125/Ti180: `CSI_RX_NUM_DATA_LANE` in the top and `NUM_DATA_LANE` of the CSI-2 RX IP; Ti60: only
-   `NUM_DATA_LANE` of `ip/csi2_rx_cam`, skill efinity-ip; on every board also the MIPI RX block in `peri.xml` with
+   top; Ti180: `CSI_RX_NUM_DATA_LANE` in the top and `NUM_DATA_LANE` of `ip/csi2_hard_mipi_rx`; Ti60 and Ti125:
+   `NUM_DATA_LANE` of `ip/csi2_rx_cam`, because the top's `CSI_RX_NUM_DATA_LANE` is unused on Ti125; skill efinity-ip; on every board also the MIPI RX block in `peri.xml` with
    skill efinity-interface), the data-type filter
    (`mipi_cam_type == 6'h2B` in `cam_picam_v2.v`), pixel width handling, and `MIPI_FRAME_WIDTH/HEIGHT`. Keep the
    other sensors working, or tell the user which ones stop working.
